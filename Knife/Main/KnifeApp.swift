@@ -10,8 +10,9 @@ import SwiftUI
 @main
 struct KnifeApp: App {
     var body: some Scene {
-        DocumentGroup(newDocument: KnifeDocument()) { file in
-            ContentView(document: file.$document)
+        DocumentGroup(newDocument: KnifeDoc()) { file in
+            MainView()
+                .environment(file.document.knife)
         }
     }
 }

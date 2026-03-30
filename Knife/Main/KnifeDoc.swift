@@ -1,5 +1,5 @@
 //
-//  KnifeDocument.swift
+//  KnifeDoc.swift
 //  Knife
 //
 //  Created by Neal Watkins on 27/03/2026.
@@ -8,11 +8,12 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-nonisolated struct KnifeDocument: FileDocument {
-    var text: String
+struct KnifeDoc: FileDocument {
+    
+    var knife: Knife
 
-    init(text: String = "Hello, world!") {
-        self.text = text
+    init(file: File = File(Knife.playURL)) {
+        self.knife = Knife(file: file)
     }
 
     static let readableContentTypes = [
@@ -21,15 +22,15 @@ nonisolated struct KnifeDocument: FileDocument {
 
     init(configuration: ReadConfiguration) throws {
         guard let data = configuration.file.regularFileContents,
-              let string = String(data: data, encoding: .utf8)
+              let blender = try? JSONDecoder().decode(Knife.self, from: data)
         else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        text = string
+        self.knife = blender
     }
     
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        let data = text.data(using: .utf8)!
+        let data = try JSONEncoder().encode(knife)
         return .init(regularFileWithContents: data)
     }
 }
